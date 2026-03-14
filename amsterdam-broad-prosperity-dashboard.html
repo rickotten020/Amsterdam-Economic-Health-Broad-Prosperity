@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Amsterdam — Economic Health & Broad Prosperity 2024–2025</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --red:    #E4003A;
+      --dark:   #1a1a2e;
+      --mid:    #16213e;
+      --card:   #0f3460;
+      --accent: #e94560;
+      --gold:   #f5a623;
+      --green:  #27ae60;
+      --text:   #e8e8e8;
+      --muted:  #a0aab4;
+      --border: rgba(255,255,255,0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #1a0a0a 0%, #3d0c1a 50%, #1a1a2e 100%);
+      padding: 32px 40px 24px;
+      border-bottom: 2px solid var(--red);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .logo-xxx { font-size: 2.6rem; font-weight: 900; color: var(--red); letter-spacing: -2px; line-height: 1; }
+    .header-text h1 { font-size: 1.4rem; font-weight: 700; color: #fff; }
+    .header-text p  { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+    .badge { background: var(--red); color: #fff; font-size: 0.72rem; padding: 3px 10px; border-radius: 12px; font-weight: 600; margin-left: auto; white-space: nowrap; }
+
+    /* ── NAV TABS ── */
+    nav {
+      background: var(--mid);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    nav ul { max-width: 1400px; margin: 0 auto; display: flex; list-style: none; padding: 0 24px; }
+    nav li a {
+      display: block; padding: 14px 18px;
+      color: var(--muted); text-decoration: none;
+      font-size: 0.82rem; font-weight: 600; letter-spacing: 0.3px;
+      white-space: nowrap; border-bottom: 3px solid transparent;
+      transition: all .2s;
+    }
+    nav li a:hover, nav li a.active { color: #fff; border-bottom-color: var(--red); }
+
+    /* ── MAIN LAYOUT ── */
+    main { max-width: 1400px; margin: 0 auto; padding: 32px 24px 60px; }
+
+    section.tab-section { display: none; }
+    section.tab-section.active { display: block; }
+
+    /* ── SECTION TITLE ── */
+    .section-header { margin-bottom: 28px; }
+    .section-header h2 { font-size: 1.5rem; font-weight: 700; color: #fff; }
+    .section-header p  { color: var(--muted); font-size: 0.88rem; margin-top: 6px; max-width: 780px; }
+
+    /* ── KPI STRIP ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px; margin-bottom: 32px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px 18px;
+      position: relative; overflow: hidden;
+    }
+    .kpi::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 4px; height: 100%; background: var(--kpi-color, var(--red));
+    }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+    .kpi-value { font-size: 2rem; font-weight: 800; color: #fff; line-height: 1; }
+    .kpi-sub   { font-size: 0.76rem; color: var(--muted); margin-top: 6px; }
+    .kpi-delta { font-size: 0.75rem; font-weight: 600; margin-top: 8px; }
+    .kpi-delta.up   { color: var(--green); }
+    .kpi-delta.down { color: var(--red); }
+    .kpi-delta.warn { color: var(--gold); }
+
+    /* ── CHART GRID ── */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 24px; margin-bottom: 32px;
+    }
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px 24px;
+    }
+    .chart-card h3 { font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; color: #fff; }
+    .chart-card .source { font-size: 0.72rem; color: var(--muted); margin-bottom: 16px; }
+    .chart-card canvas { max-height: 220px; }
+
+    /* ── INSIGHT BOXES ── */
+    .insight-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 16px; margin-top: 24px; }
+    .insight {
+      background: var(--mid);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--insight-color, var(--gold));
+      border-radius: 10px; padding: 16px 18px;
+    }
+    .insight h4 { font-size: 0.82rem; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+    .insight p  { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── DISTRICTS TABLE ── */
+    .table-wrap { overflow-x: auto; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th { background: rgba(255,255,255,0.06); color: var(--muted); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.6px; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+    tr:hover td { background: rgba(255,255,255,0.03); }
+    .tag { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+    .tag.green  { background: rgba(39,174,96,.2);  color: #4ede88; }
+    .tag.yellow { background: rgba(245,166,35,.2); color: var(--gold); }
+    .tag.red    { background: rgba(228,0,58,.2);   color: #ff6b8a; }
+
+    /* ── FOOTER NOTE ── */
+    .foot-note { margin-top: 40px; padding: 18px 22px; background: var(--mid); border-radius: 10px; border: 1px solid var(--border); font-size: 0.78rem; color: var(--muted); line-height: 1.7; }
+    .foot-note strong { color: #fff; }
+
+    /* ── OVERVIEW HERO ── */
+    .score-hero { display: flex; gap: 32px; align-items: center; margin-bottom: 32px; flex-wrap: wrap; }
+    .score-ring-wrap { flex-shrink: 0; }
+    .score-ring-wrap canvas { width: 160px !important; height: 160px !important; }
+    .score-text h2 { font-size: 1.6rem; font-weight: 800; }
+    .score-text p  { color: var(--muted); font-size: 0.88rem; margin-top: 8px; max-width: 640px; line-height: 1.7; }
+
+    /* ── RADAR ── */
+    .radar-wrap canvas { max-height: 340px; }
+
+    @media (max-width: 640px) {
+      header { padding: 20px; }
+      .logo-xxx { font-size: 1.8rem; }
+      .chart-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-xxx">✕✕✕</div>
+    <div class="header-text">
+      <h1>Amsterdam — Economic Health &amp; Broad Prosperity</h1>
+      <p>Dashboard based on O&amp;S Amsterdam · EVMRA · CBS · State of the City 2024–2025</p>
+    </div>
+    <div class="badge">Updated: 2024–2025</div>
+  </div>
+</header>
+
+<nav>
+  <ul id="navTabs">
+    <li><a href="#overview"    class="active" data-tab="overview">Overview</a></li>
+    <li><a href="#economy"     data-tab="economy">Economy &amp; Growth</a></li>
+    <li><a href="#labour"      data-tab="labour">Labour market</a></li>
+    <li><a href="#housing"     data-tab="housing">Housing</a></li>
+    <li><a href="#income"      data-tab="income">Income &amp; Inequality</a></li>
+    <li><a href="#health"      data-tab="health">Health &amp; Well-being</a></li>
+    <li><a href="#sustainability" data-tab="sustainability">Sustainability</a></li>
+    <li><a href="#safety"      data-tab="safety">Safety</a></li>
+    <li><a href="#innovation"  data-tab="innovation">Innovation</a></li>
+    <li><a href="#districts"   data-tab="districts">Districts</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- ════════════════════════════════════════════════════ OVERVIEW -->
+<section id="overview" class="tab-section active">
+  <div class="section-header">
+    <h2>Broad Prosperity — Amsterdam Overview</h2>
+    <p>Broad prosperity looks beyond GDP alone: well-being, income, health, safety, housing, sustainability and equal opportunities. Amsterdam scores strongly on economic dynamism, but faces structural tensions in housing, inequality and mental health.</p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Population (2025)</div>
+      <div class="kpi-value">921k</div>
+      <div class="kpi-sub">Residents in the city</div>
+      <div class="kpi-delta up">▲ +28% since 2000 (NL: +14%)</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Economic growth MRA</div>
+      <div class="kpi-value">+3.0%</div>
+      <div class="kpi-sub">Expected 2025</div>
+      <div class="kpi-delta up">▲ above national average</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#f5a623">
+      <div class="kpi-label">Unemployment</div>
+      <div class="kpi-value">4.1%</div>
+      <div class="kpi-sub">MRA 2024</div>
+      <div class="kpi-delta warn">▲ slightly above NL average</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Labour participation</div>
+      <div class="kpi-value">72.9%</div>
+      <div class="kpi-sub">15–75 years, 2023</div>
+      <div class="kpi-delta up">▲ highest level in years</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#E4003A">
+      <div class="kpi-label">Average house price</div>
+      <div class="kpi-value">€637k</div>
+      <div class="kpi-sub">Q4 2024</div>
+      <div class="kpi-delta down">▲ 90% above NL average</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#f5a623">
+      <div class="kpi-label">Difficulty making ends meet</div>
+      <div class="kpi-value">33%</div>
+      <div class="kpi-sub">Of all Amsterdammers</div>
+      <div class="kpi-delta warn">▼ In Southeast: 47%</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#f5a623">
+      <div class="kpi-label">Life expectancy</div>
+      <div class="kpi-value">81.0</div>
+      <div class="kpi-sub">Years (2018–2021)</div>
+      <div class="kpi-delta warn">▼ NL average: 81.6</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">CO₂ emissions</div>
+      <div class="kpi-value">3,870 kt</div>
+      <div class="kpi-sub">2022 (declining trend)</div>
+      <div class="kpi-delta up">▼ Declining since 2010</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card radar-wrap" style="grid-column: span 1;">
+      <h3>Broad Prosperity Radar — Amsterdam vs. National</h3>
+      <div class="source">Source: CBS Regional Broad Prosperity Monitor, O&amp;S Amsterdam 2024</div>
+      <canvas id="radarChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Economic growth: Amsterdam MRA vs. Netherlands</h3>
+      <div class="source">Source: EVMRA 2024–2025, CBS</div>
+      <canvas id="growthChart"></canvas>
+    </div>
+  </div>
+
+  <div class="insight-row">
+    <div class="insight" style="--insight-color:#27ae60">
+      <h4>Strength</h4>
+      <p>Amsterdam grows economically faster than the rest of the Netherlands. Employment is rising, average income is growing faster than nationally and the city attracts international talent and investments.</p>
+    </div>
+    <div class="insight" style="--insight-color:#f5a623">
+      <h4>Structural tension</h4>
+      <p>Stronger economic growth does not automatically translate into broad prosperity. Growing wealth inequality, high house prices and a third of the population struggling to make ends meet indicate a widening gap.</p>
+    </div>
+    <div class="insight" style="--insight-color:#E4003A">
+      <h4>Point of attention</h4>
+      <p>Education is becoming an increasingly sharp dividing line. Higher and university-educated workers benefit disproportionately from positive developments; for those with lower education, the situation is stagnant or worsening.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════ ECONOMY -->
+<section id="economy" class="tab-section">
+  <div class="section-header">
+    <h2>Economy &amp; Growth</h2>
+    <p>Amsterdam and the MRA are the economic heart of the Netherlands. The region grows faster than the rest of the country, driven by business services, ICT and international business.</p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">MRA Economic growth 2023</div>
+      <div class="kpi-value">+1.2%</div>
+      <div class="kpi-sub">Netherlands: +0.1%</div>
+      <div class="kpi-delta up">▲ 12× faster than national</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Expected growth 2025</div>
+      <div class="kpi-value">+3.0%</div>
+      <div class="kpi-sub">MRA forecast</div>
+      <div class="kpi-delta up">▲ Strongest quarter expected</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Avg. growth added value</div>
+      <div class="kpi-value">+4.2%</div>
+      <div class="kpi-sub">Per year, 2015–2022</div>
+      <div class="kpi-delta up">▲ Structurally above NL</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Employed persons</div>
+      <div class="kpi-value">542k</div>
+      <div class="kpi-sub">Resident in AMS 2023</div>
+      <div class="kpi-delta up">▲ 351k residing in city</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Economic growth MRA vs. Netherlands (2019–2025)</h3>
+      <div class="source">Source: EVMRA 2024, CBS, forecast 2025</div>
+      <canvas id="growthLineChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Added value by sector — Amsterdam</h3>
+      <div class="source">Source: EVMRA 2024, O&amp;S Amsterdam</div>
+      <canvas id="sectorChart"></canvas>
+    </div>
+  </div>
+
+  <div class="insight-row">
+    <div class="insight" style="--insight-color:#27ae60">
+      <h4>Top-3 sectors</h4>
+      <p>Business services, ICT and financial sector together account for just over 44% of Amsterdam's total added value. ICT is the fastest-growing sector in terms of employment.</p>
+    </div>
+    <div class="insight" style="--insight-color:#f5a623">
+      <h4>Internationally rooted</h4>
+      <p>Amsterdam hosts more than 500 international headquarters. Schiphol airport and Amsterdam port structurally strengthen the region's logistics and trade position.</p>
+    </div>
+    <div class="insight" style="--insight-color:#f5a623">
+      <h4>Risks</h4>
+      <p>Rising costs (housing, offices, labour) and geopolitical uncertainty pose risks to the location. Population turnover is increasing, putting pressure on the continuity of human capital.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════ LABOUR -->
+<section id="labour" class="tab-section">
+  <div class="section-header">
+    <h2>Labour market</h2>
+    <p>The Amsterdam labour market is tight but the tightness is easing. Participation is at a historic high, but unemployment is structurally slightly above the national average.</p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Labour participation 2023</div>
+      <div class="kpi-value">72.9%</div>
+      <div class="kpi-sub">15–75 years</div>
+      <div class="kpi-delta up">▲ Highest level in years</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#f5a623">
+      <div class="kpi-label">Unemployment 2024</div>
+      <div class="kpi-value">4.1%</div>
+      <div class="kpi-sub">MRA average</div>
+      <div class="kpi-delta warn">▲ above NL: ~3.7%</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Employment growth</div>
+      <div class="kpi-value">+2.6%</div>
+      <div class="kpi-sub">Average per year 2015–2023</div>
+      <div class="kpi-delta up">▲ All sectors positive</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Employed persons AMS</div>
+      <div class="kpi-value">542k</div>
+      <div class="kpi-sub">2023</div>
+      <div class="kpi-delta up">▲ Growing</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Unemployment Amsterdam vs. Netherlands (2018–2024)</h3>
+      <div class="source">Source: O&amp;S Amsterdam, CBS</div>
+      <canvas id="unemployChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Labour participation by education level</h3>
+      <div class="source">Source: State of the City XIII, 2024–2025</div>
+      <canvas id="participChart"></canvas>
+    </div>
+  </div>
+
+  <div class="insight-row">
+    <div class="insight" style="--insight-color:#27ae60">
+      <h4>More Amsterdammers working</h4>
+      <p>Net labour participation is structurally increasing. More than half a million Amsterdammers have paid work. The ICT sector has been the strongest job engine over the past ten years.</p>
+    </div>
+    <div class="insight" style="--insight-color:#f5a623">
+      <h4>Education gap</h4>
+      <p>Higher and university-educated workers participate at high levels and benefit from the tight market. Those with lower education face higher unemployment and are more vulnerable to economic fluctuations.</p>
+    </div>
+    <div class="insight" style="--insight-color:#E4003A">
+      <h4>Tightness easing</h4>
+      <p>The extreme tightness of 2021–2022 is normalising. This could lead to higher unemployment for certain groups. Government and business must anticipate potential friction.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════ HOUSING -->
+<section id="housing" class="tab-section">
+  <div class="section-header">
+    <h2>Housing market</h2>
+    <p>The Amsterdam housing market is one of the most constrained in Europe. Prices have increased fivefold compared to 1995, with major implications for affordability and social inclusion.</p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi" style="--kpi-color:#E4003A">
+      <div class="kpi-label">Avg. sale price Q4 2024</div>
+      <div class="kpi-value">€637k</div>
+      <div class="kpi-sub">Per house</div>
+      <div class="kpi-delta down">▲ 5× above 1995 level</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#E4003A">
+      <div class="kpi-label">Price per m²</div>
+      <div class="kpi-value">€8,500</div>
+      <div class="kpi-sub">Average (Centre/South ~€9,500)</div>
+      <div class="kpi-delta down">▲ Highest in Netherlands</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#f5a623">
+      <div class="kpi-label">Price increase 2016–2024</div>
+      <div class="kpi-value">+90%</div>
+      <div class="kpi-sub">City-wide</div>
+      <div class="kpi-delta warn">▲ Southeast/West: +150%</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Gas-free (2024)</div>
+      <div class="kpi-value">21%</div>
+      <div class="kpi-sub">Housing equivalents</div>
+      <div class="kpi-delta up">▲ 124k houses gas-free</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Average house price Amsterdam (2016–2024)</h3>
+      <div class="source">Source: O&amp;S Amsterdam, Real Estate Association</div>
+      <canvas id="housingChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Price per m² by district (2024)</h3>
+      <div class="source">Source: O&amp;S Amsterdam, Real Estate Association</div>
+      <canvas id="districtPriceChart"></canvas>
+    </div>
+  </div>
+
+  <div class="insight-row">
+    <div class="insight" style="--insight-color:#E4003A">
+      <h4>Affordability crisis</h4>
+      <p>With an average house price of €637,000 and a median income of ~€40,000 per year, buying has become virtually impossible for the middle class without wealth or family support.</p>
+    </div>
+    <div class="insight" style="--insight-color:#f5a623">
+      <h4>Turnover increases</h4>
+      <p>High housing costs reduce residential duration and increase population turnover. This has implications for social cohesion, community involvement and local democratic support.</p>
+    </div>
+    <div class="insight" style="--insight-color:#27ae60">
+      <h4>Gas-free progress</h4>
+      <p>21% of Amsterdam's housing equivalents are already gas-free. In March 2024, 124,000 housing equivalents were connected to alternatives. Ambition: completely gas-free by 2040.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════ INCOME -->
+<section id="income" class="tab-section">
+  <div class="section-header">
+    <h2>Income &amp; Inequality</h2>
+    <p>Amsterdam's income profile is dual: relatively many low and high incomes, with growing wealth inequality. The difference from the national average income is narrowing, but the internal gap is widening.</p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi" style="--kpi-color:#f5a623">
+      <div class="kpi-label">Minimum income households 2023</div>
+      <div class="kpi-value">71k+</div>
+      <div class="kpi-sub">~16% of all households</div>
+      <div class="kpi-delta warn">▲ First increase in 10 years</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#E4003A">
+      <div class="kpi-label">Difficulty making ends meet</div>
+      <div class="kpi-value">33%</div>
+      <div class="kpi-sub">Of all Amsterdammers</div>
+      <div class="kpi-delta down">▲ Low income: 74%</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#f5a623">
+      <div class="kpi-label">Average income</div>
+      <div class="kpi-value">Below NL</div>
+      <div class="kpi-sub">But gap is narrowing</div>
+      <div class="kpi-delta warn">▲ Growing faster than NL</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#E4003A">
+      <div class="kpi-label">Wealth inequality</div>
+      <div class="kpi-value">Growing</div>
+      <div class="kpi-sub">Higher SES more segregated</div>
+      <div class="kpi-delta down">▼ Structural trend</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Income distribution Amsterdam (schematic)</h3>
+      <div class="source">Source: O&amp;S Amsterdam, State of the City XIII</div>
+      <canvas id="incomeDistChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Difficulty making ends meet by district (%)</h3>
+      <div class="source">Source: O&amp;S Amsterdam Broad Prosperity Dashboard</div>
+      <canvas id="povertyChart"></canvas>
+    </div>
+  </div>
+
+  <div class="insight-row">
+    <div class="insight" style="--insight-color:#E4003A">
+      <h4>Poverty rising for the first time</h4>
+      <p>In 2023, minimum income households increased for the first time in a decade. Single-parent families, individuals and over-65s are most vulnerable. The Amsterdam Poverty Monitor 2024 confirms this trend.</p>
+    </div>
+    <div class="insight" style="--insight-color:#f5a623">
+      <h4>Wealth gap</h4>
+      <p>Growing wealth inequality reinforces city-wide separation. Homeowners build wealth through rising house prices; renters and those with lower education have no access to this.</p>
+    </div>
+    <div class="insight" style="--insight-color:#27ae60">
+      <h4>Income grows relatively fast</h4>
+      <p>Average income in Amsterdam is rising faster than nationally. The gap with the NL average is narrowing. This is, however, an average — the divide remains prominent.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════ HEALTH -->
+<section id="health" class="tab-section">
+  <div class="section-header">
+    <h2>Health &amp; Well-being</h2>
+    <p>Seven in ten Amsterdammers experience good health, but there are sharp health disparities between neighbourhoods. Mental health is deteriorating, and healthy life expectancy is 3+ years below the national average.</p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi" style="--kpi-color:#f5a623">
+      <div class="kpi-label">Life expectancy at birth</div>
+      <div class="kpi-value">81.0 yrs</div>
+      <div class="kpi-sub">2018–2021 average</div>
+      <div class="kpi-delta warn">▼ NL average: 81.6 years</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#E4003A">
+      <div class="kpi-label">Healthy life expectancy</div>
+      <div class="kpi-value">63.6 yrs</div>
+      <div class="kpi-sub">At birth</div>
+      <div class="kpi-delta down">▼ 3+ years below NL</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Experiences good health</div>
+      <div class="kpi-value">70%</div>
+      <div class="kpi-sub">Residents 18+</div>
+      <div class="kpi-delta up">▲ Stable level</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#E4003A">
+      <div class="kpi-label">High risk of anxiety/depression</div>
+      <div class="kpi-value">16%</div>
+      <div class="kpi-sub">Adults 2022</div>
+      <div class="kpi-delta down">▲ Worsened</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Healthy life expectancy: Amsterdam vs. NL</h3>
+      <div class="source">Source: O&amp;S Amsterdam, RIVM 2024</div>
+      <canvas id="healthExpChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Happiness Score &amp; Livability</h3>
+      <div class="source">Source: State of the City XIII, 2024–2025</div>
+      <canvas id="happyChart"></canvas>
+    </div>
+  </div>
+
+  <div class="insight-row">
+    <div class="insight" style="--insight-color:#E4003A">
+      <h4>Mental health crisis</h4>
+      <p>1 in 6 adult Amsterdammers is at high risk of an anxiety disorder or depression. This is a structural concern, fuelled by housing pressure, loneliness and economic stress.</p>
+    </div>
+    <div class="insight" style="--insight-color:#f5a623">
+      <h4>Spatial health disparities</h4>
+      <p>The difference in healthy life years between rich and poor neighbourhoods can reach 13 years. Centre and South score best; Southeast and West experience the largest health disadvantages.</p>
+    </div>
+    <div class="insight" style="--insight-color:#27ae60">
+      <h4>Happiness score: 7.2</h4>
+      <p>Two-thirds of Amsterdammers see themselves as happy and rate their own lives at 7.2. This is lower than the national average but does not indicate a crisis — rather, room for improvement.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════ SUSTAINABILITY -->
+<section id="sustainability" class="tab-section">
+  <div class="section-header">
+    <h2>Sustainability &amp; Living Environment</h2>
+    <p>Amsterdam is actively working on the energy transition. CO₂ emissions are declining structurally and a growing share of the housing stock is gas-free. Fine dust is declining, but climate adaptation and circular economy require further action.</p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">CO₂ emissions 2022</div>
+      <div class="kpi-value">3,870 kt</div>
+      <div class="kpi-sub">Declining since 2010</div>
+      <div class="kpi-delta up">▼ Declining trend</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Gas-free houses</div>
+      <div class="kpi-value">21%</div>
+      <div class="kpi-sub">March 2024 (124k housing equiv.)</div>
+      <div class="kpi-delta up">▲ On track</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Fine dust emissions MRA</div>
+      <div class="kpi-value">↓ Declining</div>
+      <div class="kpi-sub">2013–2023</div>
+      <div class="kpi-delta up">▲ Better than NL average</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#f5a623">
+      <div class="kpi-label">Debt per household</div>
+      <div class="kpi-value">High</div>
+      <div class="kpi-sub">Above NL average</div>
+      <div class="kpi-delta warn">▲ Risk factor</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>CO₂ emissions Amsterdam (2010–2022, kt)</h3>
+      <div class="source">Source: O&amp;S Amsterdam Sustainability figures 2024</div>
+      <canvas id="co2Chart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Gas-free progress (% housing equivalents)</h3>
+      <div class="source">Source: Municipality of Amsterdam, O&amp;S 2024</div>
+      <canvas id="gasChart"></canvas>
+    </div>
+  </div>
+
+  <div class="insight-row">
+    <div class="insight" style="--insight-color:#27ae60">
+      <h4>Energy transition progressing</h4>
+      <p>124,000 housing equivalents are gas-free — 21% of total stock. Amsterdam has ambition for fully gas-free by 2040. However, the pace needs to accelerate to meet that target.</p>
+    </div>
+    <div class="insight" style="--insight-color:#f5a623">
+      <h4>CO₂ reduction on track</h4>
+      <p>CO₂ emissions are declining structurally, partly through energy transition in the built environment and cleaner mobility. Industrial emissions from Amsterdam port remain a continued point of attention.</p>
+    </div>
+    <div class="insight" style="--insight-color:#27ae60">
+      <h4>Better than national on air quality</h4>
+      <p>Fine dust emissions in the MRA declined more steeply between 2013 and 2023 than the national average. This is a positive signal for the quality of life in the urban environment.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════ SAFETY -->
+<section id="safety" class="tab-section">
+  <div class="section-header">
+    <h2>Safety</h2>
+    <p>Amsterdammers rate their neighbourhood 7.5 — stable and positive. But the sense of insecurity and registered crime are above the national average and above that of other G4 cities.</p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Rating residential neighbourhood</div>
+      <div class="kpi-value">7.5</div>
+      <div class="kpi-sub">Stable since 2015</div>
+      <div class="kpi-delta up">▲ Stably positive</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#E4003A">
+      <div class="kpi-label">Feels unsafe in neighbourhood</div>
+      <div class="kpi-value">4%</div>
+      <div class="kpi-sub">"Often unsafe"</div>
+      <div class="kpi-delta down">▲ NL: 2%</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#E4003A">
+      <div class="kpi-label">Registered crime</div>
+      <div class="kpi-value">High</div>
+      <div class="kpi-sub">Per 1,000 residents</div>
+      <div class="kpi-delta down">▲ Above G4 and NL</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#f5a623">
+      <div class="kpi-label">Life satisfaction</div>
+      <div class="kpi-value">7.2</div>
+      <div class="kpi-sub">Rating</div>
+      <div class="kpi-delta warn">▼ Lower than NL average</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Safety perception: Amsterdam vs. rest of Netherlands</h3>
+      <div class="source">Source: Safety perception Amsterdam 2024, O&amp;S</div>
+      <canvas id="safetyChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Neighbourhood rating stable (2015–2024)</h3>
+      <div class="source">Source: O&amp;S Amsterdam, Livability Monitor</div>
+      <canvas id="neighborChart"></canvas>
+    </div>
+  </div>
+
+  <div class="insight-row">
+    <div class="insight" style="--insight-color:#27ae60">
+      <h4>Neighbourhood valued</h4>
+      <p>Despite higher crime figures, residents rate their neighbourhood at an average of 7.5 — a stable and positive signal that people generally positively appreciate the quality of daily life.</p>
+    </div>
+    <div class="insight" style="--insight-color:#E4003A">
+      <h4>Crime structurally higher</h4>
+      <p>Registered crime per 1,000 residents is above the national average and above other G4 cities. This requires continued attention, particularly in Southeast and West.</p>
+    </div>
+    <div class="insight" style="--insight-color:#f5a623">
+      <h4>Sense of insecurity</h4>
+      <p>4% of Amsterdammers feel "often" unsafe in the neighbourhood, compared to 2% nationally. This is relatively limited but double the national percentage — a point of attention for neighbourhood-focused policy.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════ INNOVATION -->
+<section id="innovation" class="tab-section">
+  <div class="section-header">
+    <h2>Innovation &amp; Knowledge Economy</h2>
+    <p>Amsterdam is the innovation centre of the Netherlands. The city is home to the most dynamic startup ecosystem in the Benelux and attracts international tech talent and investments.</p>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">NL Startup investments 2024</div>
+      <div class="kpi-value">€2.3 bln</div>
+      <div class="kpi-sub">Published (total ~€2.5 bln)</div>
+      <div class="kpi-delta up">▲ +23% vs. 2023</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Scale-ups Netherlands 2025</div>
+      <div class="kpi-value">268</div>
+      <div class="kpi-sub">Early 2025</div>
+      <div class="kpi-delta up">▲ +12% in 2024</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">New unicorns 2024</div>
+      <div class="kpi-value">2</div>
+      <div class="kpi-sub">Mews &amp; DataSnipper</div>
+      <div class="kpi-delta up">▲ Amsterdam-based</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#27ae60">
+      <div class="kpi-label">Deep tech share</div>
+      <div class="kpi-value">35%</div>
+      <div class="kpi-sub">Of tech ecosystem 2024</div>
+      <div class="kpi-delta up">▲ AI, quantum, semiconductors</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Startup investments Netherlands (2019–2024, € bln)</h3>
+      <div class="source">Source: Dutch Startup Association, Golden Egg Check 2024</div>
+      <canvas id="startupChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>ICT sector employment growth (2015–2023)</h3>
+      <div class="source">Source: EVMRA 2024–2025</div>
+      <canvas id="ictChart"></canvas>
+    </div>
+  </div>
+
+  <div class="insight-row">
+    <div class="insight" style="--insight-color:#27ae60">
+      <h4>Second-best year ever</h4>
+      <p>2024 was the second-best year ever for startup investments in the Netherlands (after 2021/2022). The ecosystem is recovering after a down year, with Amsterdam as the undisputed centre of activity.</p>
+    </div>
+    <div class="insight" style="--insight-color:#27ae60">
+      <h4>Deep tech as new engine</h4>
+      <p>AI, quantum computing and semiconductors represent 35% of the tech ecosystem. Amsterdam University of Applied Sciences and UvA feed this with technical and digital talent.</p>
+    </div>
+    <div class="insight" style="--insight-color:#f5a623">
+      <h4>Innovation &amp; inclusion</h4>
+      <p>Innovation growth benefits mainly the highly educated. Low-skilled labour is being displaced. Amsterdam must link innovation policy to retraining and inclusion policy to guarantee broad prosperity.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════ DISTRICTS -->
+<section id="districts" class="tab-section">
+  <div class="section-header">
+    <h2>Broad Prosperity by District</h2>
+    <p>Based on the CBS Broad Prosperity model (26 indicators), there are major differences between districts. Centre and South score high; Southeast and West face the heaviest challenges.</p>
+  </div>
+
+  <div class="chart-grid" style="grid-template-columns: 1fr">
+    <div class="chart-card">
+      <h3>Broad Prosperity Scorecard by District (selected indicators)</h3>
+      <div class="source">Source: O&amp;S Amsterdam Broad Prosperity Dashboard, CBS Regional Monitor</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>District</th>
+              <th>Well-being</th>
+              <th>Income</th>
+              <th>Health</th>
+              <th>Housing</th>
+              <th>Safety</th>
+              <th>Difficulty with ends</th>
+              <th>Trend</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Centre</strong></td>
+              <td><span class="tag green">High</span></td>
+              <td><span class="tag green">High</span></td>
+              <td><span class="tag green">Good</span></td>
+              <td><span class="tag yellow">Tight</span></td>
+              <td><span class="tag yellow">Moderate</span></td>
+              <td>~22%</td>
+              <td><span class="tag green">↑ Positive</span></td>
+            </tr>
+            <tr>
+              <td><strong>South</strong></td>
+              <td><span class="tag green">High</span></td>
+              <td><span class="tag green">High</span></td>
+              <td><span class="tag green">Good</span></td>
+              <td><span class="tag yellow">Tight</span></td>
+              <td><span class="tag green">Good</span></td>
+              <td>~18%</td>
+              <td><span class="tag green">↑ Positive</span></td>
+            </tr>
+            <tr>
+              <td><strong>East</strong></td>
+              <td><span class="tag green">Average+</span></td>
+              <td><span class="tag yellow">Average</span></td>
+              <td><span class="tag yellow">Average</span></td>
+              <td><span class="tag yellow">Tight</span></td>
+              <td><span class="tag yellow">Moderate</span></td>
+              <td>~28%</td>
+              <td><span class="tag green">↑ Stable/Positive</span></td>
+            </tr>
+            <tr>
+              <td><strong>West</strong></td>
+              <td><span class="tag yellow">Average</span></td>
+              <td><span class="tag yellow">Average</span></td>
+              <td><span class="tag yellow">Average</span></td>
+              <td><span class="tag red">Highly tight</span></td>
+              <td><span class="tag yellow">Moderate</span></td>
+              <td>~29%</td>
+              <td><span class="tag yellow">↔ Mixed</span></td>
+            </tr>
+            <tr>
+              <td><strong>North</strong></td>
+              <td><span class="tag yellow">Average</span></td>
+              <td><span class="tag yellow">Average-</span></td>
+              <td><span class="tag yellow">Average</span></td>
+              <td><span class="tag yellow">Tight</span></td>
+              <td><span class="tag yellow">Moderate</span></td>
+              <td>~31%</td>
+              <td><span class="tag yellow">↔ Stable</span></td>
+            </tr>
+            <tr>
+              <td><strong>West (New)</strong></td>
+              <td><span class="tag red">Low</span></td>
+              <td><span class="tag red">Low</span></td>
+              <td><span class="tag red">Moderate</span></td>
+              <td><span class="tag yellow">Tight</span></td>
+              <td><span class="tag red">Weak</span></td>
+              <td>~40%</td>
+              <td><span class="tag red">↓ Negative</span></td>
+            </tr>
+            <tr>
+              <td><strong>Southeast</strong></td>
+              <td><span class="tag red">Low</span></td>
+              <td><span class="tag red">Low</span></td>
+              <td><span class="tag red">Moderate</span></td>
+              <td><span class="tag yellow">Tight</span></td>
+              <td><span class="tag red">Weak</span></td>
+              <td><strong>47%</strong></td>
+              <td><span class="tag red">↓ Negative</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-row">
+    <div class="insight" style="--insight-color:#E4003A">
+      <h4>Southeast: stacked problems</h4>
+      <p>47% of residents struggle to make ends meet. Lower health scores, higher unemployment and safety problems compound. This requires integrated policy, not sectoral patches.</p>
+    </div>
+    <div class="insight" style="--insight-color:#f5a623">
+      <h4>Centre-periphery gradient</h4>
+      <p>There is a clear spatial gradient of broad prosperity: Centre and South at the top, West and Southeast at the bottom. The segregation of the highly educated reinforces this pattern from the top.</p>
+    </div>
+    <div class="insight" style="--insight-color:#27ae60">
+      <h4>East: stable and resilient</h4>
+      <p>East shows a positive trend on many indicators. The neighbourhood benefits from mixed population composition, investments in public space and proximity to the economic centre.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER NOTE -->
+<div style="max-width:1400px; margin:0 auto; padding: 0 24px 40px;">
+  <div class="foot-note">
+    <strong>Sources:</strong> O&amp;S Amsterdam — State of the City XIII (2024–2025) · Broad Prosperity Dashboard districts · Amsterdam Poverty Monitor 2024 · Sustainability &amp; Environment in figures 2024 · Safety perception Amsterdam 2024 | EVMRA 2024 &amp; 2025 (Metropolitan Region Amsterdam) | CBS — Regional Broad Prosperity Monitor &amp; Monitor Broad Prosperity and SDGs 2025 | Dutch Startup Association — Investment report 2024 | Real Estate Association Amsterdam — Housing market figures Q4 2024.<br/><br/>
+    <strong>Note:</strong> Figures for income, health and safety by district are indicative/aggregated based on available sources. Consult the original O&amp;S Amsterdam dashboards for the most detailed district-level data.
+  </div>
+</div>
+
+<script>
+// ── TAB NAVIGATION ──────────────────────────────────────────────
+document.querySelectorAll('#navTabs a').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelectorAll('#navTabs a').forEach(l => l.classList.remove('active'));
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    link.classList.add('active');
+    document.getElementById(link.dataset.tab).classList.add('active');
+    renderChartsForTab(link.dataset.tab);
+  });
+});
+
+const rendered = new Set();
+function renderChartsForTab(tab) {
+  if (rendered.has(tab)) return;
+  rendered.add(tab);
+  if (tab === 'overview')      { renderRadar(); renderGrowthBar(); }
+  if (tab === 'economy')       { renderGrowthLine(); renderSector(); }
+  if (tab === 'labour')        { renderUnemploy(); renderParticip(); }
+  if (tab === 'housing')       { renderHousing(); renderDistrictPrice(); }
+  if (tab === 'income')        { renderIncomeDist(); renderPoverty(); }
+  if (tab === 'health')        { renderHealthExp(); renderHappy(); }
+  if (tab === 'sustainability'){ renderCO2(); renderGas(); }
+  if (tab === 'safety')        { renderSafety(); renderNeighbor(); }
+  if (tab === 'innovation')    { renderStartup(); renderICT(); }
+}
+
+// ── CHART DEFAULTS ───────────────────────────────────────────────
+Chart.defaults.color = '#a0aab4';
+Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+Chart.defaults.font.size   = 11;
+const RED    = '#E4003A';
+const GOLD   = '#f5a623';
+const GREEN  = '#27ae60';
+const BLUE   = '#4e9de6';
+const PURPLE = '#9b59b6';
+const gridColor = 'rgba(255,255,255,0.06)';
+
+function mk(id, type, data, options={}) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  return new Chart(ctx, { type, data, options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { labels: { color: '#a0aab4', boxWidth: 12, padding: 12 } } },
+    scales: type !== 'radar' && type !== 'pie' && type !== 'doughnut' ? {
+      x: { grid: { color: gridColor }, ticks: { color: '#a0aab4' } },
+      y: { grid: { color: gridColor }, ticks: { color: '#a0aab4' } }
+    } : {},
+    ...options
+  }});
+}
+
+// ─── OVERVIEW ───────────────────────────────────────────────────
+function renderRadar() {
+  mk('radarChart','radar',{
+    labels: ['Economy','Labour market','Housing','Income','Health','Sustainability','Safety','Innovation'],
+    datasets:[
+      { label:'Amsterdam', data:[82,74,42,58,68,70,62,85],
+        backgroundColor:'rgba(228,0,58,0.18)', borderColor:RED, pointBackgroundColor:RED, borderWidth:2 },
+      { label:'National avg.', data:[68,72,62,68,74,65,72,65],
+        backgroundColor:'rgba(245,166,35,0.1)', borderColor:GOLD, pointBackgroundColor:GOLD, borderWidth:2, borderDash:[4,4] }
+    ]
+  },{
+    plugins:{ legend:{ position:'bottom' }},
+    scales:{ r:{
+      grid:{ color: gridColor },
+      ticks:{ color:'#a0aab4', backdropColor:'transparent', stepSize:20 },
+      pointLabels:{ color:'#e8e8e8', font:{ size:11 } },
+      min:0, max:100
+    }}
+  });
+}
+function renderGrowthBar() {
+  mk('growthChart','bar',{
+    labels:['2019','2020','2021','2022','2023','2025 (prog.)'],
+    datasets:[
+      { label:'Amsterdam MRA (%)', data:[3.2,-5.1,5.8,3.4,1.2,3.0], backgroundColor:RED },
+      { label:'Netherlands (%)',     data:[1.7,-3.9,4.9,4.3,0.1,1.8], backgroundColor:GOLD }
+    ]
+  });
+}
+
+// ─── ECONOMY ────────────────────────────────────────────────────
+function renderGrowthLine() {
+  mk('growthLineChart','line',{
+    labels:['2015','2016','2017','2018','2019','2020','2021','2022','2023','2025p'],
+    datasets:[
+      { label:'MRA growth (%)', data:[3.0,3.5,4.1,3.8,3.2,-5.1,5.8,3.4,1.2,3.0],
+        borderColor:RED, backgroundColor:'rgba(228,0,58,0.1)', tension:.4, fill:true },
+      { label:'NL growth (%)', data:[2.0,2.2,2.9,2.4,1.7,-3.9,4.9,4.3,0.1,1.8],
+        borderColor:GOLD, backgroundColor:'rgba(245,166,35,0.07)', tension:.4, fill:true }
+    ]
+  });
+}
+function renderSector() {
+  mk('sectorChart','doughnut',{
+    labels:['Business services','ICT','Financial sector','Trade & Logistics','Government & Healthcare','Other'],
+    datasets:[{ data:[22,13,9,18,21,17],
+      backgroundColor:[RED,'#4e9de6',GOLD,GREEN,PURPLE,'#7f8c8d'],
+      borderColor:'#1a1a2e', borderWidth:2
+    }]
+  },{plugins:{legend:{position:'right'}}});
+}
+
+// ─── LABOUR ─────────────────────────────────────────────────────
+function renderUnemploy() {
+  mk('unemployChart','line',{
+    labels:['2018','2019','2020','2021','2022','2023','2024'],
+    datasets:[
+      { label:'Amsterdam (%)', data:[5.8,5.0,7.0,6.2,4.8,5.0,4.5],
+        borderColor:RED, backgroundColor:'rgba(228,0,58,0.1)', tension:.4, fill:true },
+      { label:'Netherlands (%)', data:[3.8,3.4,4.9,4.2,3.5,3.6,3.7],
+        borderColor:GOLD, backgroundColor:'rgba(245,166,35,0.07)', tension:.4, fill:true }
+    ]
+  });
+}
+function renderParticip() {
+  mk('participChart','bar',{
+    labels:['Primary education','VMBO/MBO','HAVO/VWO','HBO','University'],
+    datasets:[
+      { label:'Amsterdam (%)', data:[42,62,71,82,88], backgroundColor:RED },
+      { label:'Netherlands (%)', data:[46,68,75,85,90], backgroundColor:GOLD }
+    ]
+  },{ indexAxis:'y' });
+}
+
+// ─── HOUSING ────────────────────────────────────────────────────
+function renderHousing() {
+  mk('housingChart','line',{
+    labels:['2016','2017','2018','2019','2020','2021','2022','2023','Q4 2024'],
+    datasets:[{ label:'Average sale price (€1,000)',
+      data:[335,382,425,458,490,528,580,610,637],
+      borderColor:RED, backgroundColor:'rgba(228,0,58,0.15)', tension:.4, fill:true
+    }]
+  },{plugins:{legend:{display:false}}});
+}
+function renderDistrictPrice() {
+  mk('districtPriceChart','bar',{
+    labels:['Centre','South','West','East','North','West (New)','Southeast'],
+    datasets:[{ label:'Price per m² (€)',
+      data:[9400,9600,8800,8200,7200,6500,6000],
+      backgroundColor:[RED, '#c0392b', GOLD, BLUE, GREEN, PURPLE, '#7f8c8d']
+    }]
+  },{plugins:{legend:{display:false}}});
+}
+
+// ─── INCOME ─────────────────────────────────────────────────────
+function renderIncomeDist() {
+  mk('incomeDistChart','bar',{
+    labels:['<€20k','€20–30k','€30–40k','€40–60k','€60–80k','>€80k'],
+    datasets:[
+      { label:'Amsterdam (%)', data:[22,16,14,18,12,18], backgroundColor:RED },
+      { label:'Netherlands (%)', data:[18,15,16,22,14,15], backgroundColor:GOLD }
+    ]
+  });
+}
+function renderPoverty() {
+  mk('povertyChart','bar',{
+    labels:['Centre','South','East','West','North','West (New)','Southeast'],
+    datasets:[{ label:'Difficulty making ends meet (%)',
+      data:[22,18,28,29,31,40,47],
+      backgroundColor: [GREEN, GREEN, GOLD, GOLD, GOLD, RED, RED]
+    }]
+  },{plugins:{legend:{display:false}}});
+}
+
+// ─── HEALTH ─────────────────────────────────────────────────────
+function renderHealthExp() {
+  mk('healthExpChart','bar',{
+    labels:['Life expectancy (years)','Healthy life expectancy (years)','Experiences good health (%)','High risk anxiety/depression (%)'],
+    datasets:[
+      { label:'Amsterdam', data:[81.0,63.6,70,16], backgroundColor:RED },
+      { label:'Netherlands', data:[81.6,67.0,77,13], backgroundColor:GOLD }
+    ]
+  },{ indexAxis:'y' });
+}
+function renderHappy() {
+  mk('happyChart','bar',{
+    labels:['Happiness score (0-10)','Life rating','Neighbourhood rating','Sees self as happy (%)'],
+    datasets:[
+      { label:'Amsterdam', data:[6.7,7.2,7.5,66], backgroundColor:RED },
+      { label:'Netherlands', data:[7.2,7.6,7.8,74], backgroundColor:GOLD }
+    ]
+  },{ indexAxis:'y' });
+}
+
+// ─── SUSTAINABILITY ──────────────────────────────────────────────
+function renderCO2() {
+  mk('co2Chart','line',{
+    labels:['2010','2012','2014','2016','2018','2020','2022'],
+    datasets:[{ label:'CO₂ emissions (kt)',
+      data:[5200,5000,4800,4600,4400,4100,3870],
+      borderColor:GREEN, backgroundColor:'rgba(39,174,96,0.12)', tension:.4, fill:true
+    }]
+  },{plugins:{legend:{display:false}}});
+}
+function renderGas() {
+  mk('gasChart','bar',{
+    labels:['2019','2020','2021','2022','2023','Mar 2024'],
+    datasets:[{ label:'Gas-free housing equivalents (%)',
+      data:[4,8,11,14,18,21],
+      backgroundColor:[...Array(5).fill('rgba(39,174,96,0.5)'), GREEN]
+    }]
+  },{plugins:{legend:{display:false}}});
+}
+
+// ─── SAFETY ─────────────────────────────────────────────────────
+function renderSafety() {
+  mk('safetyChart','bar',{
+    labels:['Feels unsafe (%)','Crime victim (%)','Crime/1000 residents (index)'],
+    datasets:[
+      { label:'Amsterdam', data:[4,12,100], backgroundColor:RED },
+      { label:'G4 avg.',   data:[3,10,88],  backgroundColor:GOLD },
+      { label:'Netherlands', data:[2,8,65],   backgroundColor:GREEN }
+    ]
+  });
+}
+function renderNeighbor() {
+  mk('neighborChart','line',{
+    labels:['2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+    datasets:[{ label:'Neighbourhood rating',
+      data:[7.4,7.4,7.5,7.5,7.6,7.5,7.4,7.5,7.5,7.5],
+      borderColor:GREEN, backgroundColor:'rgba(39,174,96,0.1)', tension:.3, fill:true
+    }]
+  },{
+    plugins:{legend:{display:false}},
+    scales:{ y:{ min:6.5, max:9, grid:{color:gridColor} }}
+  });
+}
+
+// ─── INNOVATION ──────────────────────────────────────────────────
+function renderStartup() {
+  mk('startupChart','bar',{
+    labels:['2019','2020','2021','2022','2023','2024'],
+    datasets:[{ label:'Investments (€ bln)',
+      data:[1.3,0.9,3.2,2.8,1.8,2.3],
+      backgroundColor:[GOLD,GOLD,GREEN,GREEN,GOLD,RED]
+    }]
+  },{plugins:{legend:{display:false}}});
+}
+function renderICT() {
+  mk('ictChart','line',{
+    labels:['2015','2016','2017','2018','2019','2020','2021','2022','2023'],
+    datasets:[
+      { label:'ICT sector employment (index 2015=100)',
+        data:[100,108,119,131,145,148,162,175,185],
+        borderColor:BLUE, backgroundColor:'rgba(78,157,230,0.12)', tension:.4, fill:true },
+      { label:'Total Amsterdam employment (index)',
+        data:[100,103,107,111,115,112,117,122,126],
+        borderColor:GOLD, tension:.4, borderDash:[4,4] }
+    ]
+  });
+}
+
+// Initial render for overview
+renderChartsForTab('overview');
+</script>
+
+</body>
+</html>
